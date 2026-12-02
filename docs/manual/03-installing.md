@@ -52,7 +52,7 @@ This adds a 2 GB swap file, downloads Solr into `/opt/netd/solr-dist` (Solr home
 
 ## 3.4 Site-specific files (before the first deployment)
 
-First create the installation's identity from an example and edit it (host name, contacts, senders, time zone; [chapter 7.1](07-configuration.md)):
+First create the installation's identity from an example and edit it (host name, contacts, senders, time zone, and the `server` section for the Apache sites; [chapter 7.1](07-configuration.md)). Delete the example's `server` section, or at least its `apache_rules` line, unless you also need the Zambian server's redirects and excluded paths:
 
 ```bash
 sudo -u netd cp /opt/netd/config/examples/zambia/country.yml /opt/netd/config/country.yml
@@ -63,7 +63,6 @@ The files below still carry the Zambian installation's values until the later pa
 
 | File | Change |
 |---|---|
-| `deploy/apache/netd.conf`, `deploy/apache/netd-le-ssl.conf` | `ServerName`, `ServerAlias`, `ServerAdmin`, certificate paths; remove the `ProxyPass … !` lines for other applications on the Zambian server (`/znrp`, `/ojs`) and the old-portal redirects if you do not need them |
 | `harvester/sources.yml` | your repositories (one entry each) |
 | `harvester/institutions.yml` | every institution expected to contribute, with status |
 | `deploy/ops/netd-backup-to-gdrive.sh` | rclone remote and Drive folder for off-server backups (or disable the Drive copy) |
@@ -74,7 +73,7 @@ The files below still carry the Zambian installation's values until the later pa
 sudo bash /opt/netd/deploy/deploy.sh
 ```
 
-`deploy.sh` creates the Solr core `netd` from `solr/netd/conf`, creates the harvester's Python environment, writes `/opt/netd/portal.env` with a new `SECRET_KEY_BASE` if it does not exist, installs the portal's gems, prepares the portal database, precompiles assets, downloads the offline place database for usage figures, installs rclone, installs and starts the systemd units, and installs the Apache sites (backing up any existing ones in `/opt/netd/*.bak-*`). Run it again after every code update.
+`deploy.sh` creates the Solr core `netd` from `solr/netd/conf`, creates the harvester's Python environment, writes `/opt/netd/portal.env` with a new `SECRET_KEY_BASE` if it does not exist, installs the portal's gems, prepares the portal database, precompiles assets, downloads the offline place database for usage figures, installs rclone, installs and starts the systemd units, and renders the Apache sites from `config/country.yml` and installs them where they changed (backing up any existing ones in `/opt/netd/*.bak-*`). Run it again after every code update.
 
 ## 3.6 HTTPS
 
@@ -83,7 +82,7 @@ sudo certbot certonly --webroot -w /var/www/html -d your.host.name
 sudo systemctl reload apache2
 ```
 
-Certificates renew automatically. The HTTPS site must send `RequestHeader set X-Forwarded-Proto "https"` (it does in `deploy/apache/netd-le-ssl.conf`); without it, Rails rejects form posts from the record pages.
+Certificates renew automatically. The HTTPS site must send `RequestHeader set X-Forwarded-Proto "https"` (the template `deploy/apache/netd-le-ssl.conf.template` does); without it, Rails rejects form posts from the record pages.
 
 ## 3.7 Mail (optional, recommended)
 

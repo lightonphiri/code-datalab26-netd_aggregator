@@ -27,3 +27,4 @@ site/
 # written on the server by deploy.sh from config/country.yml
 deploy/site.env
 deploy/site.env.new
+deploy/apache-site/

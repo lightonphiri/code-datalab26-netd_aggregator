@@ -4,6 +4,7 @@ Read once, on first use. Set NETD_COUNTRY to read another file. A missing file o
 with a message naming the file and the key.
 
     python -m netd.config --env     # the deployment settings as shell assignments (deploy/site.env)
+    python -m netd.config --apache netd-le-ssl.conf   # one Apache site from deploy/apache/*.template
 """
 import os
 import pathlib
@@ -17,6 +18,8 @@ import yaml
 REQUIRED = ("country.name", "country.adjective", "country.time_zone", "portal.name", "portal.wordmark", "portal.host",
             "regulator.name", "regulator.short_name", "regulator.url", "contact.email", "contact.reports_to",
             "mail.from", "mail.sender")
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+APACHE_SITES = ("netd.conf", "netd-le-ssl.conf")
 
 
 def path():
@@ -82,8 +85,38 @@ def site_env():
     return head + "".join(f"{k}={shlex.quote(str(v))}\n" for k, v in values.items())
 
 
+def apache_site(name):
+    """One Apache site for this installation: deploy/apache/NAME.template with the host name, the portal name and the
+    optional server section of the configuration (admin, aliases, certificate, apache_rules); see SDD "Deployment"."""
+    if name not in APACHE_SITES:
+        raise SystemExit(f"NETD: unknown Apache site {name!r} (one of {', '.join(APACHE_SITES)})")
+    server = get("server") or {}
+    rules = ROOT / (server.get("apache_rules") or "deploy/apache/proxy-rules.conf")
+    if not rules.is_file():
+        raise SystemExit(f"NETD: {path()}: server.apache_rules: {rules} not found")
+    rules_text = rules.read_text(encoding="utf-8")
+    if not rules_text.endswith("\n"):
+        rules_text += "\n"
+    aliases = server.get("aliases") or []
+    values = {"@HOST@": host(), "@PORTAL_NAME@": portal_name(), "@ADMIN@": server.get("admin") or get("contact.email"),
+              "@CERTIFICATE@": server.get("certificate") or host(), "@ALIASES@": " ".join(aliases)}
+    out = []
+    for line in (ROOT / "deploy" / "apache" / f"{name}.template").read_text(encoding="utf-8").splitlines(keepends=True):
+        if line.strip() == "@PROXY_RULES@":
+            out.append(rules_text)
+            continue
+        if "@ALIASES@" in line and not aliases:
+            continue
+        for key, value in values.items():
+            line = line.replace(key, str(value))
+        out.append(line)
+    return "".join(out)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--env"]:
         sys.stdout.write(site_env())
+    elif len(sys.argv) == 3 and sys.argv[1] == "--apache":
+        sys.stdout.write(apache_site(sys.argv[2]))
     else:
         sys.exit(__doc__)

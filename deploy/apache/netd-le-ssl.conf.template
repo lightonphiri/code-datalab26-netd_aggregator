@@ -1,0 +1,26 @@
+# @HOST@ over HTTPS: the @PORTAL_NAME@ (NETD v2, Blacklight on Puma :3010).
+# Installed by deploy/deploy.sh (previous file backed up in /opt/netd/).
+<IfModule mod_ssl.c>
+<VirtualHost *:443>
+        ServerName @HOST@
+        ServerAlias @ALIASES@
+        ServerAdmin @ADMIN@
+        DocumentRoot /var/www/html
+        ErrorLog ${APACHE_LOG_DIR}/error.log
+        CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+        ProxyRequests Off
+        ProxyPreserveHost On
+        RequestHeader set X-Forwarded-Proto "https"
+
+@PROXY_RULES@
+
+        ProxyPass / http://127.0.0.1:3010/
+        ProxyPassReverse / http://127.0.0.1:3010/
+
+        SSLEngine on
+        SSLCertificateFile /etc/letsencrypt/live/@CERTIFICATE@/fullchain.pem
+        SSLCertificateKeyFile /etc/letsencrypt/live/@CERTIFICATE@/privkey.pem
+        Include /etc/letsencrypt/options-ssl-apache.conf
+</VirtualHost>
+</IfModule>

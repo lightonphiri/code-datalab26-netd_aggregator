@@ -34,12 +34,16 @@ systemctl enable -q --now netd-solr.service netd-harvest.timer netd-backup.timer
 sleep 3; curl -s -o /dev/null "http://127.0.0.1:8983/solr/admin/cores?action=RELOAD&core=netd" || true  # pick up configset changes
 systemctl restart netd-portal.service; systemctl enable -q netd-portal.service
 
-# Apache: install the netd.ac.zm virtual hosts from deploy/apache (back up the live ones first)
+# Apache: render the virtual hosts from deploy/apache/*.template and config/country.yml (portal.host, server section)
+# into deploy/apache-site/, then install those that differ from the live files (back up the live ones first)
+R=$N/deploy/apache-site; mkdir -p $R
 for f in netd.conf netd-le-ssl.conf; do
+  sudo -u netd env PYTHONPATH=$N/harvester $N/harvester/.venv/bin/python -m netd.config --apache $f > $R/$f.new
+  mv $R/$f.new $R/$f
   case $f in netd.conf) T=/etc/apache2/sites-enabled/netd.conf ;; *) T=/etc/apache2/sites-available/$f ;; esac
-  if ! cmp -s $N/deploy/apache/$f $T; then
+  if ! cmp -s $R/$f $T; then
     [ -f $T ] && cp $T /opt/netd/$f.bak-$(date +%Y%m%d%H%M)
-    cp $N/deploy/apache/$f $T; CHANGED=1
+    cp $R/$f $T; CHANGED=1
   fi
 done
 if [ "${CHANGED:-}" = 1 ]; then

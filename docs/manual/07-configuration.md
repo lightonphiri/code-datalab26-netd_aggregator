@@ -26,6 +26,10 @@ contact:
 mail:
   from: datalab@unza.zm
   sender: lighton.phiri@unza.ac.zm
+server:
+  admin: lighton.phiri@unza.zm
+  aliases: [www.netd.ac.zm]
+  apache_rules: config/examples/zambia/apache/proxy-rules.conf
 credits:
   - {name: DataLab Research Group, url: https://datalab.unza.zm, logo: datalab-logo-light.svg, logo_height: 40,
      class: datalab-credit, article: the, role: developed by}
@@ -50,6 +54,7 @@ locale: en
 | `contact.reports_to` | yes | recipients of "Report a problem" |
 | `mail.from` | yes | default sender of portal e-mail |
 | `mail.sender` | yes | sender of problem reports when `SMTP_FROM` and `SMTP_USER` are not set in `portal.env` |
+| `server.admin`, `server.aliases`, `server.certificate`, `server.apache_rules` | no | the Apache sites ([7.7](#77-apache-deployapache)): `ServerAdmin` (default `contact.email`), other host names (`ServerAlias`; none by default), the Let's Encrypt certificate name (default `portal.host`), a file of redirects and excluded paths for the HTTPS site (default `deploy/apache/proxy-rules.conf`) |
 | `credits` | no | developer and host credits, in order: header bar (role `developed by`), footer sentence and logo, About and Credits pages (role `hosted by` is the server's host). Each entry needs `name`, `url`, `role`; optional `full_name`, `logo` (file in `portal/public/images/`), `logo_height`, `class` (style class of the logo link), `article` ("the") |
 | `citation.keep_capitals` | no | your country's place names, institutions and bodies kept capitalised when a title in capitals is put into sentence case (added to a general list) |
 | `locale` | no | interface language (default `en`) |
@@ -149,7 +154,20 @@ Times in the timers are server time (UTC on the Zambian server).
 
 ## 7.7 Apache — `deploy/apache/`
 
-`netd.conf` (port 80: redirect to HTTPS, Let's Encrypt webroot) and `netd-le-ssl.conf` (port 443: TLS, `RequestHeader set X-Forwarded-Proto "https"`, proxy `/` to `http://127.0.0.1:3010/`). Paths excluded from the proxy (`ProxyPass /path !`) are other applications on the same host. On a shared server, give it a **catch-all default site** so that unknown host names do not show another site's content.
+`deploy.sh` renders two sites from templates and `config/country.yml`, writes them to `/opt/netd/deploy/apache-site/` and installs a site only when it differs from the live file (the live file is backed up in `/opt/netd/` first, and Apache is restarted after `apache2ctl configtest`):
+
+| Template | Site |
+|---|---|
+| `deploy/apache/netd.conf.template` | `/etc/apache2/sites-enabled/netd.conf`: port 80, redirect to HTTPS except Let's Encrypt renewals |
+| `deploy/apache/netd-le-ssl.conf.template` | `/etc/apache2/sites-available/netd-le-ssl.conf`: port 443, TLS, `RequestHeader set X-Forwarded-Proto "https"`, proxy `/` to `http://127.0.0.1:3010/` |
+
+The host name, administrator address, other host names and certificate come from `portal.host` and the `server` section ([7.1](#71-configcountryyml-the-installations-identity)). The lines before the catch-all proxy come from the file named by `server.apache_rules`; the default, `deploy/apache/proxy-rules.conf`, only keeps `/.well-known` (certificate renewals) away from the portal. On a server shared with other applications, list their paths there as `ProxyPass /path !`, and any redirects from old addresses; `config/examples/zambia/apache/proxy-rules.conf` is the Zambian server's file (old-portal redirects, `/znrp`, `/ojs`), and the full Zambian sites are kept beside it for reference. To see a site before deploying:
+
+```bash
+sudo -u netd env PYTHONPATH=/opt/netd/harvester /opt/netd/harvester/.venv/bin/python -m netd.config --apache netd-le-ssl.conf
+```
+
+On a shared server, give it a **catch-all default site** so that unknown host names do not show another site's content.
 
 ## 7.8 Solr — `solr/netd/conf`
 
@@ -177,6 +195,5 @@ These are planned to move into `config/country.yml` or templates rendered from i
 
 | What | Where now |
 |---|---|
-| Administrator address and host name in the Apache sites | `deploy/apache/` |
 | Host name in the upgrade check and the backup destination | `deploy/ops/upgrade/upgrade-check.sh`, `deploy/ops/netd-backup-to-gdrive.sh` |
 | Words that are never names (title-page rules) | `harvester/netd/ml/models/titlepage.py` |

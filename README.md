@@ -62,7 +62,7 @@ sudo bash /opt/netd/deploy/install-server.sh   # once: swap, Solr 9, Ruby 3.3 (n
 sudo bash /opt/netd/deploy/deploy.sh           # each release: core, gems, assets, systemd, Apache sites
 sudo -u netd /opt/netd/harvester/.venv/bin/python -m netd.cli run --full   # first load
 ```
-Apache sites for netd.ac.zm are kept in `deploy/apache/` and installed by `deploy.sh` (the previous files are backed up in `/opt/netd/*.bak-*`). The old Tomcat ETD Portal addresses (`/portal`, `/summary`, `/harvester`) redirect to the home page; `/beta/...` redirects to the same path at the root.
+Apache sites for netd.ac.zm are rendered by `deploy.sh` from the templates in `deploy/apache/` and `config/country.yml` (the Zambian redirects and excluded paths are in `config/examples/zambia/apache/`) and installed (the previous files are backed up in `/opt/netd/*.bak-*`). The old Tomcat ETD Portal addresses (`/portal`, `/summary`, `/harvester`) redirect to the home page; `/beta/...` redirects to the same path at the root.
 
 ### HTTPS
 netd.ac.zm has a Let's Encrypt certificate (obtained on October 30, 2026 with `certbot certonly --webroot -w /var/www/html -d netd.ac.zm`; it renews automatically and Apache reloads via the deploy hook). The HTTPS site `/etc/apache2/sites-available/netd-le-ssl.conf` proxies the whole site to the portal, plus `RequestHeader set X-Forwarded-Proto "https"` (mod_headers) so Rails knows requests arrived over HTTPS; without it, clicking a search result fails Rails' CSRF origin check (fixed October 31, 2026).

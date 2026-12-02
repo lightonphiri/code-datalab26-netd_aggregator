@@ -22,6 +22,10 @@ contact:
 mail:
   from: datalab@unza.zm             # default sender of portal e-mail
   sender: lighton.phiri@unza.ac.zm  # sender of problem reports when SMTP_FROM and SMTP_USER are not set
+server:                             # the Apache sites, rendered by deploy/deploy.sh from deploy/apache/*.template; all optional
+  admin: lighton.phiri@unza.zm      # ServerAdmin (default: contact.email)
+  aliases: [www.netd.ac.zm]         # other host names of the same site (default: none)
+  apache_rules: config/examples/zambia/apache/proxy-rules.conf   # redirects and paths kept from the proxy (default: deploy/apache/proxy-rules.conf)
 # Credits in the header bar, footer, About and Credits pages, in this order. role "developed by" is the group named in the
 # header bar and footer; role "hosted by" provides the server. full_name is shown after the name where given; logo is a file
 # in themes/<portal.theme>/public/images/ (or portal/public/images/), logo_height its height in pixels on the About and Credits pages,
