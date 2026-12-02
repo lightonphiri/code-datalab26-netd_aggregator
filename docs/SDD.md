@@ -4,7 +4,7 @@
 | Item | Value |
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 (design viewpoints) |
-| Version | 0.54 |
+| Version | 0.55 |
 | Date | December 2, 2026 |
 | Owner | Dr Lighton Phiri, DataLab Research Group, University of Zambia |
 | Related | `docs/SRS.md` (requirement IDs referenced below) |
@@ -15,6 +15,7 @@
 | 0.1 | October 30, 2026 | Initial design: harvester, raw/canonical stores, crosswalk, enrichers, Blacklight portal, deployment |
 | 0.2 | October 30, 2026 | Discipline/degree derivation; Solr analysers; URL-safe record ids; HTTPS |
 | 0.24 | November 1, 2026 | Fields of study (FR-54 to FR-57): model `openalex-fos` (`netd/ml/models/fieldofstudy.py`, data in `netd/ml/models/data/`), batch prediction in `predict.run`, per-field display thresholds in the overlay, Solr fields `fos_domain_ssim`, `fos_field_ssim`, `fos_subfield_ssim`, `fos_ssm`, `fos_tsim`, facets and record page, API `fields_of_study` (1.2.0), OAI-PMH subject scheme, training scripts in `harvester/tools/` |
+| 0.55 | December 2, 2026 | 7: `install-server.sh` prerequisite check (`--check`) and uv installation (packaging P6d, code part) (post-paper) |
 | 0.54 | December 2, 2026 | 7 and 8.1: off-server backup destinations from the country configuration; Zambian upgrade scripts in the example (packaging P6c) (post-paper) |
 | 0.53 | December 2, 2026 | 7 and 8.1: the Apache sites rendered from templates and the country configuration (packaging P6b) (post-paper) |
 | 0.52 | November 5, 2026 | 5.3 and 8.1: `robots.txt` and the OpenAPI specification rendered from the country configuration (packaging P6a) (post-paper) |
@@ -631,6 +632,7 @@ flowchart TB
 
 - All NETD services run as the unprivileged user `netd` (NFR-5) and are installed under `/opt/netd`.
 - Admin panel state on the server: accounts, sessions and the activity log in the portal database; CSV files in `harvester/uploads/<id>/` (current `records.csv`, earlier ones in `archive/`); panel-added sources in `harvester/sources.local.yml`. The nightly backup includes all three (`csv-sources.tgz` holds the files). A harvest started from the panel runs inside the Puma service's process group, so restarting the portal (for example during a deployment) stops it; the next run finishes the job.
+- `deploy/install-server.sh` (run once, as root) first checks the prerequisites of manual 3.1 and 3.2 (root, the `netd` user, the code in `/opt/netd`, build tools and headers, Apache, Tesseract and Poppler, Java 11 or later for Solr 9) and stops with the list of what is missing before installing anything (`--check`: the check only); then a swap file, Solr, Ruby and, since P6d, uv in `/opt/netd/bin`, each skipped when present.
 - No Docker (C1). Python comes via `uv`; Ruby is compiled with `ruby-build` (rebuilt in place after an OS release upgrade: `deploy/ops/upgrade/rebuild-ruby.sh`). System packages are not upgraded or removed; the only additions are `tesseract-ocr`, `tesseract-ocr-eng` and `poppler-utils` for OCR (FR-48, November 1, 2026).
 - The staging store is in WAL mode with a 120 s busy timeout (NFR-14). Only `netd` opens it (the backup runs `sqlite3 .backup` as `netd` through `runuser`), so no root-owned `-wal`/`-shm` files can block the harvester.
 - PDF text extraction and OCR run as transient units (`systemd-run --unit=netd-mltext --uid=netd --nice=10`) or by hand, in batches under `run.lock`; see `docs/OPERATIONS.md`.

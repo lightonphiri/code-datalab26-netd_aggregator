@@ -58,7 +58,7 @@ Write `def enrich(record) -> record` in any importable package. Set `record["pro
 
 ## Server deployment (netd.ac.zm)
 ```bash
-sudo bash /opt/netd/deploy/install-server.sh   # once: swap, Solr 9, Ruby 3.3 (no Docker, no apt)
+sudo bash /opt/netd/deploy/install-server.sh   # once: checks prerequisites, then swap, Solr 9, Ruby 3.3, uv (no Docker, no apt)
 sudo bash /opt/netd/deploy/deploy.sh           # each release: core, gems, assets, systemd, Apache sites
 sudo -u netd /opt/netd/harvester/.venv/bin/python -m netd.cli run --full   # first load
 ```

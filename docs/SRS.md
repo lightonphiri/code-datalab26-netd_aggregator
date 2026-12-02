@@ -4,7 +4,7 @@
 | Item | Value |
 |---|---|
 | Document | SRS, structured per ISO/IEC/IEEE 29148:2018 (supersedes IEEE 830-1998) |
-| Version | 0.55 |
+| Version | 0.56 |
 | Date | December 2, 2026 |
 | Owner | Dr Lighton Phiri, DataLab Research Group, University of Zambia |
 | Repository | https://github.com/lightonphiri/code-datalab26-netd_aggregator |
@@ -16,6 +16,7 @@
 | 0.1 | October 30, 2026 | Initial SRS: harvesting (UNZA, UNILUS), cleaning pipeline, Blacklight discovery |
 | 0.2 | October 30, 2026 | Discipline and Degree fields (FR-12, FR-21); institution entry points (FR-26); HTTPS (NFR-9); PDF pilot and onboarding findings (§4) |
 | 0.26 | November 1, 2026 | Standard fields of study: FR-54 scheme (OpenAlex Topics), FR-55 assignment to every record with back-off, FR-56 exposure (portal facets, record page, REST API `fields_of_study` (API 1.2.0), OAI-PMH `etdms` subject scheme and `oai_dc` URIs, FAQ and Developer Resources), FR-57 model, training data and evaluation; repository subjects shown as "Keywords (from the repository)" |
+| 0.56 | December 2, 2026 | NFR-7: `install-server.sh` checks the prerequisites first (`--check` checks only) and installs uv (packaging P6d, code part); verification row added (post-paper) |
 | 0.55 | December 2, 2026 | NFR-15: the off-server backup destinations from the country configuration (packaging P6c: `backup` section); the Zambian server-upgrade scripts moved to the Zambian example; verification row added (post-paper) |
 | 0.54 | December 2, 2026 | NFR-15: the Apache sites rendered from the country configuration (packaging P6b: templates in `deploy/apache/`, `server` section, Zambia's redirects and excluded paths as an example file); verification row added (post-paper) |
 | 0.53 | November 5, 2026 | NFR-15: `robots.txt` and the REST API specification rendered from the country configuration (packaging P6a); verification row added (post-paper) |
@@ -293,7 +294,7 @@ Priority: **M** = must (v0.1), **S** = should (v0.2), **C** = could (later).
 | NFR-4 | Availability | Services shall restart automatically (systemd) after failure or reboot. | M |
 | NFR-5 | Isolation | Services run as unprivileged user `netd`; Solr binds to 127.0.0.1 only. | M |
 | NFR-6 | Maintainability | Adding a new DSpace source shall need only a registry entry. | M |
-| NFR-7 | Portability | Installation scripted (`deploy/install-server.sh`, `deploy/deploy.sh`). | M |
+| NFR-7 | Portability | Installation scripted (`deploy/install-server.sh`, `deploy/deploy.sh`); the installer stops before installing anything if a prerequisite of manual 3.1 or 3.2 is missing, and names it. | M |
 | NFR-8 | Usability | Responsive layout; WCAG 2.1 AA colour contrast for badges and links. | S |
 | NFR-9 | Security | HTTPS for netd.ac.zm with a valid certificate (in place since October 30, 2026; Let's Encrypt, auto-renewing). | S |
 | NFR-10 | Politeness | At most one concurrent request per source. | M |
@@ -346,6 +347,7 @@ Metadata-filling tables in the same store: `pdf_text` (record, files read, statu
 | FR-36 (roles) | Test: full-stack sign-in with a temporary viewer account; every admin page requested | November 2, 2026: sign-in lands on the reports; reports, quality, usage and password pages 200 with the viewer menu; dashboard, problem reports, activity log, level review, duplicates, CSV upload and record corrections redirect to the reports; existing accounts kept the admin role; the test account and its log rows removed. Met |
 | NFR-14 | Test: readers during long writes (extraction, OCR, prediction, admin panel) | November 1, 2026: no lock errors after switching to WAL; one earlier "disk I/O error" under the rollback journal (store intact) |
 | NFR-15 | Test (November 4, 2026, P3a): HTML of 12 public pages and the admin sign-in page, OAI-PMH `Identify` and `GetRecord`, a REST API record and its 404 answer identical before and after the release (tokens and response dates masked), screenshots identical; `tests/api_conformance.py` and `tests/oai_conformance.py` pass; a missing file and a missing key stop the portal and the harvester with the file and key named. |
+| NFR-7 | Test (December 2, 2026, P6d): `install-server.sh --check` in the workspace (no `netd` user, no code in `/opt/netd`, no `sqlite3`, no Apache) listed exactly those four and exited 1; on the production server, run without root, it found every prerequisite (Java 11 as `java`) and reported only "run as root". A fresh install on a clean machine following manual chapter 3 is still to be done. |
 | NFR-15 | Test (December 2, 2026, P6c): with a stub `rclone`, `netd-backup-to-gdrive.sh` reading Zambia's `deploy/site.env` made the same four calls (copy, check, delete, rmdirs on `data-gdrive-unza_ac_zm:NETD portal backups`) as the script it replaces; with no remotes it logs "upload skipped" and exits 0; without `site.env` it logs "upload FAILED" and exits 1 (so the alert fires). |
 | NFR-15 | Test (December 2, 2026, P6b): `tests/test_apache_sites.py` renders both Apache sites from `config/examples/zambia/country.yml` and finds them byte-identical to the Zambian site files kept in `config/examples/zambia/apache/` (the files that were in `deploy/apache/`); a configuration without a `server` section renders one catch-all proxy with only certificate renewals excluded, `ServerAdmin` from `contact.email`, no `ServerAlias`, certificate paths named after the host. Before release the live `/etc/apache2/sites-enabled/netd.conf` and `sites-available/netd-le-ssl.conf` were read on the server and found byte-identical to those Zambian files (SHA-256 73bebe47… and e0167d4b…), so the deployment installs nothing and Apache is not restarted. |
 | NFR-15 | Test (November 5, 2026, P6a): in a scratch copy without `portal/public/robots.txt` and `portal/public/api/v1/openapi.yaml`, both addresses were answered by the portal from the templates with the same bytes as the running portal's static files (content types `text/plain` and `text/yaml`), and the public boot test gave identical responses; after the deploy the REST API conformance test (which reads the specification first) gave 0 problems. |

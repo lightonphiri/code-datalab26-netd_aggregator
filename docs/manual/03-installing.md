@@ -1,6 +1,6 @@
 # 3. Installing
 
-This chapter installs NETD on a clean Ubuntu server. It follows what the scripts in `deploy/` do on the Zambian server; where those scripts still contain the Zambian host name, the step says what to change. A container-based installer that does not assume a particular server is planned (see `docs/PACKAGING-PLAN.md`).
+This chapter installs NETD on a clean Ubuntu server. It follows what the scripts in `deploy/` do on the Zambian server; everything that names an installation comes from `config/country.yml` (3.4), and the Zambian server's own extras (Apache redirects, upgrade scripts) are examples in `config/examples/zambia/`. A container-based installer that does not assume a particular server is planned (see `docs/PACKAGING-PLAN.md`).
 
 ## 3.1 Prerequisites
 
@@ -35,20 +35,13 @@ sudo -u netd cp -a /tmp/netd-src/. /opt/netd/ && rm -rf /tmp/netd-src
 cd /opt/netd && sudo -u netd git checkout v0.9.0      # or the latest release tag
 ```
 
-Install `uv` where `deploy.sh` expects it:
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/opt/netd/bin UV_NO_MODIFY_PATH=1 sh
-sudo chown -R netd:netd /opt/netd/bin
-```
-
-## 3.3 Swap, Solr and Ruby
+## 3.3 Swap, Solr, Ruby and uv
 
 ```bash
 sudo bash /opt/netd/deploy/install-server.sh
 ```
 
-This adds a 2 GB swap file, downloads Solr into `/opt/netd/solr-dist` (Solr home `/opt/netd/solr-home`), and compiles Ruby into `/opt/netd/ruby` (about 15 minutes on 2 vCPU). It is safe to run again: each step is skipped when already done. `RUBY_VERSION` and `SOLR_VERSION` can be set in the environment.
+It first checks the prerequisites of 3.1 and 3.2 and, if any is missing, lists them and stops before installing anything (`sudo bash /opt/netd/deploy/install-server.sh --check` runs only this check). It then adds a 2 GB swap file, downloads Solr into `/opt/netd/solr-dist` (Solr home `/opt/netd/solr-home`), compiles Ruby into `/opt/netd/ruby` (about 15 minutes on 2 vCPU) and installs `uv` into `/opt/netd/bin`, where `deploy.sh` expects it. It is safe to run again: each step is skipped when already done. `RUBY_VERSION` and `SOLR_VERSION` can be set in the environment.
 
 ## 3.4 Site-specific files (before the first deployment)
 

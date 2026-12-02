@@ -53,7 +53,8 @@ Items that change an evaluated component (text extraction, OCR, models, the over
 
 | Date | Item | Commit |
 |---|---|---|
-| December 2, 2026 | Off-server backup destinations from the country configuration, Zambian upgrade scripts moved to `config/examples/zambia/ops/upgrade/` (packaging P6c, NFR-15) (post-paper) | this release |
+| December 2, 2026 | `install-server.sh`: prerequisite check (`--check`) and uv installation (packaging P6d, code part, NFR-7) (post-paper) | this release |
+| December 2, 2026 | Off-server backup destinations from the country configuration, Zambian upgrade scripts moved to `config/examples/zambia/ops/upgrade/` (packaging P6c, NFR-15) (post-paper) | 5732aa0 |
 | December 2, 2026 | Apache sites rendered from the country configuration (packaging P6b, NFR-15): `deploy/apache/*.template`, `server` section, `config/examples/zambia/apache/` (post-paper) | c8e4fdc |
 | November 5, 2026 | OpenAlex API key (Lighton's own, until the HEA handover) in `/opt/netd/openalex.env` (root, 600); whole collection checked: 5,474 theses, 2,441 found in OpenAlex, 509 cited (evidence row in `docs/PAPER-PLAN.md`) | session 15 (maintenance) |
 | November 5, 2026 | `robots.txt` and the REST API specification rendered from the country configuration (packaging P6a, NFR-15): `portal/app/views/static_files/`, `StaticFilesController` (post-paper) | d10ef74 |
