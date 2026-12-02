@@ -31,7 +31,7 @@
 
 ## 4.2 Upgrading the operating system
 
-NETD uses its own Ruby (compiled), its own Python (uv) and Solr's own distribution, so an Ubuntu release upgrade affects it mainly through the system libraries Ruby was linked against (OpenSSL, libffi). The scripts in `deploy/ops/upgrade/` were written for the Zambian server's upgrade from 20.04 to 26.04 (November 2, 2026); the NETD-relevant ones are general:
+NETD uses its own Ruby (compiled), its own Python (uv) and Solr's own distribution, so an Ubuntu release upgrade affects it mainly through the system libraries Ruby was linked against (OpenSSL, libffi). `deploy/ops/upgrade/rebuild-ruby.sh` is general. The other scripts below were written for the Zambian server's upgrade from 20.04 to 26.04 (November 2, 2026) and are kept as examples in `config/examples/zambia/ops/upgrade/` (with the EMI site and PHP scripts of that server): copy them and change the URL list, backup remote and paths for your server:
 
 | Script | Use |
 |---|---|

@@ -52,7 +52,7 @@ This adds a 2 GB swap file, downloads Solr into `/opt/netd/solr-dist` (Solr home
 
 ## 3.4 Site-specific files (before the first deployment)
 
-First create the installation's identity from an example and edit it (host name, contacts, senders, time zone, and the `server` section for the Apache sites; [chapter 7.1](07-configuration.md)). Delete the example's `server` section, or at least its `apache_rules` line, unless you also need the Zambian server's redirects and excluded paths:
+First create the installation's identity from an example and edit it (host name, contacts, senders, time zone, the `server` section for the Apache sites and the `backup` section for off-server backups; [chapter 7.1](07-configuration.md)). Delete the example's `server` section, or at least its `apache_rules` line, unless you also need the Zambian server's redirects and excluded paths:
 
 ```bash
 sudo -u netd cp /opt/netd/config/examples/zambia/country.yml /opt/netd/config/country.yml
@@ -65,7 +65,6 @@ The files below still carry the Zambian installation's values until the later pa
 |---|---|
 | `harvester/sources.yml` | your repositories (one entry each) |
 | `harvester/institutions.yml` | every institution expected to contribute, with status |
-| `deploy/ops/netd-backup-to-gdrive.sh` | rclone remote and Drive folder for off-server backups (or disable the Drive copy) |
 
 ## 3.5 Deploy
 

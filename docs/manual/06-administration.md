@@ -121,7 +121,7 @@ The portal counts usage itself, with no third-party trackers and no IP addresses
 | `solr-conf.tgz` | the Solr configset |
 | `MANIFEST.txt`, `SHA256SUMS` | counts and checksums |
 
-`deploy/ops/netd-backup-to-gdrive.sh` copies the folder off the server with rclone and verifies every file (`REMOTES` lists the destinations). The Solr index is not backed up (it is rebuilt in minutes), nor is `/opt/netd/portal.env` (keep its values in a password manager).
+`deploy/ops/netd-backup-to-gdrive.sh` copies the folder off the server with rclone and verifies every file; the destinations are `backup.remotes` and `backup.folder` in `config/country.yml` ([chapter 7.1](07-configuration.md)), and with no remotes the backups stay on the server. The Solr index is not backed up (it is rebuilt in minutes), nor is `/opt/netd/portal.env` (keep its values in a password manager).
 
 **Restore** (after `install-server.sh` and `deploy.sh` on a new server, if needed):
 

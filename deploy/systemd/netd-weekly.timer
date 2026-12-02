@@ -1,5 +1,5 @@
 [Unit]
-Description=NETD weekly status email (Mondays 08:00 Lusaka)
+Description=NETD weekly status email (Mondays 06:00 server time; the Zambian server runs on UTC, so 08:00 in Lusaka)
 
 [Timer]
 OnCalendar=Mon *-*-* 06:00:00

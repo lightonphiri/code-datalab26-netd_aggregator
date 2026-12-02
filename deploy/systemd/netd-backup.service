@@ -1,5 +1,5 @@
 [Unit]
-Description=NETD nightly backup (server copy, then Google Drive)
+Description=NETD nightly backup (server copy, then the off-server copies named in country.yml)
 OnFailure=netd-alert@%n.service
 After=netd-solr.service
 

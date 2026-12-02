@@ -35,7 +35,7 @@ Items that change an evaluated component (text extraction, OCR, models, the over
 | November 2, 2026 | LAMU: 2 MPH theses via JSPUI + GetRecord if its OAI index is not rebuilt | Feature | Low value; prefer LAMU running `dspace oai import -c` (via HEA) |
 | November 2, 2026 | Orthanc (custom build of the EMI project) still runs on the focal-library shim after the 26.04 upgrade: rebuild it from source on 26.04 (or move to the packaged Orthanc 1.12 with its plugins), then delete `/opt/compat-focal` and the `orthanc-build` drop-in | Fix (server) | **Separate session: hand-off `handoff-emiz26-01-orthanc_rebuild.zip`** (Lighton, November 2, 2026: radical customisation). 17 of its libraries exist only in `/opt/compat-focal/lib` (OpenSSL 1.1 among them: no security updates). Source tree `/home/emiproject/work_package-2/pacs-orthanc/orthanc/` (mainline of September 1, 2023); see `docs/OPERATIONS.md` |
 | November 2, 2026 | OJS (`/ojs`, 3.4.0-5) now runs on PHP 8.5, beyond what OJS 3.4 supports | Note | Out of scope (Lighton, November 2, 2026); it answered normally after the upgrade, untested beyond that |
-| November 2, 2026 | After the next OS change, check `apache2ctl -M` for the PHP module first | Fix (procedure) | In the upgrade checklist (`deploy/ops/upgrade/upgrade-check.sh` prints it) |
+| November 2, 2026 | After the next OS change, check `apache2ctl -M` for the PHP module first | Fix (procedure) | In the upgrade checklist (`config/examples/zambia/ops/upgrade/upgrade-check.sh` prints it) |
 | November 2, 2026 | Duplicate detection across institutions by embeddings (titles in other words, translated titles) | Feature | FR-19 now matches DOI and near-identical titles; no cross-institution duplicate exists yet |
 | November 2, 2026 | `www.emi.org.zm` has no DNS record | Note | Outside our control (EMI project's DNS); the site answers on emi.org.zm |
 | November 2, 2026 | Usage figures for the paper and for HEA: monthly summary from `/admin/usage.csv` (views and downloads per institution) | Feature (paper) | Counting started November 2, 2026; needs some months of data |
@@ -53,7 +53,8 @@ Items that change an evaluated component (text extraction, OCR, models, the over
 
 | Date | Item | Commit |
 |---|---|---|
-| December 2, 2026 | Apache sites rendered from the country configuration (packaging P6b, NFR-15): `deploy/apache/*.template`, `server` section, `config/examples/zambia/apache/` (post-paper) | this release |
+| December 2, 2026 | Off-server backup destinations from the country configuration, Zambian upgrade scripts moved to `config/examples/zambia/ops/upgrade/` (packaging P6c, NFR-15) (post-paper) | this release |
+| December 2, 2026 | Apache sites rendered from the country configuration (packaging P6b, NFR-15): `deploy/apache/*.template`, `server` section, `config/examples/zambia/apache/` (post-paper) | c8e4fdc |
 | November 5, 2026 | OpenAlex API key (Lighton's own, until the HEA handover) in `/opt/netd/openalex.env` (root, 600); whole collection checked: 5,474 theses, 2,441 found in OpenAlex, 509 cited (evidence row in `docs/PAPER-PLAN.md`) | session 15 (maintenance) |
 | November 5, 2026 | `robots.txt` and the REST API specification rendered from the country configuration (packaging P6a, NFR-15): `portal/app/views/static_files/`, `StaticFilesController` (post-paper) | d10ef74 |
 | November 5, 2026 | Site icons and credits in the theme (packaging P5b, NFR-15): `icon.png`/`icon.svg` in `themes/<name>/public`, optional theme favicon, credits without a logo file shown by name; screenshots of both themes in manual 8.3; P5 done (post-paper) | 933cb79 |

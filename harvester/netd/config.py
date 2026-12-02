@@ -73,13 +73,15 @@ def time_zone():
 
 
 def site_env():
-    """Settings for the shell scripts in deploy/ (probe, alerts, upgrade check), one NAME=value per line."""
+    """Settings for the shell scripts in deploy/ (probe, alerts, off-server backup), one NAME=value per line."""
     values = {
         "NETD_HOST": host(),
         "NETD_BASE_URL": base_url(),
         "NETD_PORTAL_NAME": portal_name(),
         "NETD_CONTACT_EMAIL": get("contact.email"),
         "NETD_TIME_ZONE": time_zone(),
+        "NETD_BACKUP_REMOTES": " ".join(get("backup.remotes") or []),
+        "NETD_BACKUP_FOLDER": get("backup.folder") or "NETD backups",
     }
     head = f"# Written by deploy/deploy.sh from {path()}; do not edit (edit country.yml and deploy again).\n"
     return head + "".join(f"{k}={shlex.quote(str(v))}\n" for k, v in values.items())

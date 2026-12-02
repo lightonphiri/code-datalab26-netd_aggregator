@@ -1,4 +1,5 @@
 #!/bin/bash
+# Zambian installation only (UNZA source and gold files); kept here because the evidence log cites this path.
 # Resume the OCR backlog when rims.unza.ac.zm answers; wait while it is down (session 04, November 1, 2026;
 # moved into the repository in session 05; session 06, November 2, 2026: window set by WINDOW_HOURS, and when the
 # backlog is done it retries failed fetches, runs the guarded apply and writes the held-out evaluation, by kind

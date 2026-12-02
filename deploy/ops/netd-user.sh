@@ -1,6 +1,6 @@
 #!/bin/bash
 # Manage admin panel accounts (run as root on the server). See portal/lib/tasks/netd_users.rake.
-#   netd-user.sh add EMAIL=jane@unza.zm NAME="Jane Banda" [ROLE=viewer] | role EMAIL=... ROLE=admin|viewer
+#   netd-user.sh add EMAIL=jane@example.org NAME="Jane Banda" [ROLE=viewer] | role EMAIL=... ROLE=admin|viewer
 #   | reset EMAIL=... | disable EMAIL=... | enable EMAIL=... | list
 set -euo pipefail
 N=/opt/netd

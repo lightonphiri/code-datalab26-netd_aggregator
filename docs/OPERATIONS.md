@@ -38,7 +38,7 @@ Test the alert path at any time with `sudo systemctl start netd-alert@test.servi
 - `MANIFEST.txt`: record counts per source, the Solr document count and the deployed version.
 - `SHA256SUMS`: checksums of the files above.
 
-Fourteen days are kept on the server. `deploy/ops/netd-backup-to-gdrive.sh` then copies the folder to Google Drive (account lighton.phiri@unza.ac.zm, folder **NETD portal backups**, one dated subfolder per night) using the rclone remote `data-gdrive-unza_ac_zm`. It checks every file against its checksum and keeps about 60 days. Both scripts log to `/var/log/netd-backup.log`; a good night has one `backup OK` and one `upload OK` line.
+Fourteen days are kept on the server. `deploy/ops/netd-backup-to-gdrive.sh` then copies the folder to Google Drive (account lighton.phiri@unza.ac.zm, folder **NETD portal backups**, one dated subfolder per night) using the rclone remote `data-gdrive-unza_ac_zm` (both named in `config/country.yml` under `backup` since P6c, December 2, 2026). It checks every file against its checksum and keeps about 60 days. Both scripts log to `/var/log/netd-backup.log`; a good night has one `backup OK` and one `upload OK` line.
 
 The Solr index is not copied, because it can be rebuilt from the staging store in a few minutes. `/opt/netd/portal.env` holds secrets and is deliberately left out; keep its values in your password manager.
 
@@ -271,8 +271,8 @@ Everything below runs today on Lighton Phiri's accounts (UNZA Google account lig
 **Moving the off-site backups to HEA** (needs an HEA Google account, or any other storage that rclone supports):
 1. In Google Cloud Console, signed in to HEA's account: create a project, enable the Google Drive API, configure the Google Auth Platform (Internal if HEA uses Google Workspace; otherwise External and **publish it to "In production"**, because tokens of apps left in Testing expire after 7 days; `drive.file` needs no Google verification), and create an OAuth client of type **Desktop app**.
 2. Authorise it once with scope `drive.file` (as under "Backups", or `rclone authorize "drive" CLIENT_ID CLIENT_SECRET` on a machine with a browser) and add a second remote, e.g. `[hea-gdrive]` with `type = drive`, `scope = drive.file`, `client_id`, `client_secret` and `token`, to `/root/.config/rclone/rclone.conf`.
-3. Add it to `REMOTES=(...)` in `deploy/ops/netd-backup-to-gdrive.sh` (commit and deploy), run the script once by hand and check that `/var/log/netd-backup.log` has an `upload OK` line for it.
-4. After about 60 days (when HEA's folder holds the full history), remove `data-gdrive-unza_ac_zm` from `REMOTES` and from this server's `rclone.conf` (the DataLab website server keeps it: it is not part of NETD). Lighton then deletes the "NETD portal backups" folders from his Drive.
+3. Add it to `backup.remotes` in `config/country.yml` (commit and deploy), run the script once by hand and check that `/var/log/netd-backup.log` has an `upload OK` line for it.
+4. After about 60 days (when HEA's folder holds the full history), remove `data-gdrive-unza_ac_zm` from `backup.remotes` and from this server's `rclone.conf` (the DataLab website server keeps it: it is not part of NETD). Lighton then deletes the "NETD portal backups" folders from his Drive.
 
 Without Google: rclone can write the same backups to S3-compatible storage or over SFTP to an HEA server (`rclone config`, then step 3).
 
